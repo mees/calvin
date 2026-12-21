@@ -158,21 +158,11 @@ class BaseDataset(Dataset):
         Returns:
             Window size.
         """
-        window_diff = self.max_window_size - self.min_window_size
-        if len(self.episode_lookup) <= idx + window_diff:
-            # last episode
-            max_window = self.min_window_size + len(self.episode_lookup) - idx - 1
-        elif self.episode_lookup[idx + window_diff] != self.episode_lookup[idx] + window_diff:
-            # less than max_episode steps until next episode
-            steps_to_next_episode = int(
-                np.nonzero(
-                    self.episode_lookup[idx : idx + window_diff + 1]
-                    - (self.episode_lookup[idx] + np.arange(window_diff + 1))
-                )[0][0]
-            )
-            max_window = min(self.max_window_size, (self.min_window_size + steps_to_next_episode - 1))
-        else:
-            max_window = self.max_window_size
+        window_diff = min(self.max_window_size - self.min_window_size, len(self.episode_lookup) - idx - 1)
+        if self.episode_lookup[idx + window_diff] != self.episode_lookup[idx] + window_diff:
+            starts = self.episode_lookup[idx : idx + window_diff + 1]
+            window_diff = int(np.flatnonzero(np.diff(starts) != 1)[0])
+        max_window = self.min_window_size + window_diff
 
         if self.validation:
             # in validation step, repeat the window sizes for each epoch.
