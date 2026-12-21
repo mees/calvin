@@ -42,7 +42,7 @@ NUM_SEQUENCES = 1000
 def get_epoch(checkpoint):
     if "=" not in checkpoint.stem:
         return "0"
-    checkpoint.stem.split("=")[1]
+    return checkpoint.stem.split("=")[1]
 
 
 def make_env(dataset_path):
